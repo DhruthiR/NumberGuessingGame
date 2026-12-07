@@ -5,8 +5,7 @@ using System.Text.Json;
 
 List<GameRecord> records = new();
 
-Console.WriteLine("Welcome to Number Guessing");
-
+Console.WriteLine("Welcome to Number Guessing & Streak Game");
 string choice = "yes";
 Random random = new Random();
 
