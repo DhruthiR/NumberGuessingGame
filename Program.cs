@@ -1,51 +1,80 @@
+
 using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
 
-List<GameRecord> records = new();
-
-Console.WriteLine("Welcome to Number Guessing & Streak Game");
-string choice = "yes";
-Random random = new Random();
-
-while (choice == "yes")
+class Program
 {
-    int secretNumber = random.Next(1, 11);
-    int attempts = 0;
-    int guess = 0;
-
-    Console.WriteLine("\nGuess a number between 1 and 10");
-
-    while (guess != secretNumber)
+    static void Main()
     {
-        Console.Write("Enter your guess: ");
+        Random random = new Random();
 
-        if (int.TryParse(Console.ReadLine(), out guess))
-        {
-            attempts++;
+        int[] attemptsArray = new int[10];
 
-            if (guess < secretNumber)
-            {
-                Console.WriteLine("Too Low!");
-            }
-            else if (guess > secretNumber)
-            {
-                Console.WriteLine("Too High!");
-            }
-            else
-            {
-                Console.WriteLine($"Correct! You guessed it in {attempts} attempts.");
-            }
-        }
-        else
+        int totalRounds = 0;
+        int bestScore = 1000;
+        int streak = 0;
+
+        string choice = "yes";
+
+        while (choice == "yes")
         {
-            Console.WriteLine("Please enter a valid number.");
+            totalRounds++;
+
+            int secretNumber = random.Next(1, 11);
+            int guess = 0;
+            int attempts = 0;
+
+            Console.WriteLine("\nGuess a number between 1 and 10");
+
+            while (guess != secretNumber)
+            {
+                Console.Write("Enter your guess: ");
+                guess = Convert.ToInt32(Console.ReadLine());
+
+                attempts++;
+
+                if (guess > secretNumber)
+                {
+                    Console.WriteLine("Too High!");
+                }
+                else if (guess < secretNumber)
+                {
+                    Console.WriteLine("Too Low!");
+                }
+                else
+                {
+                    Console.WriteLine("Correct!");
+                    Console.WriteLine("Attempts: " + attempts);
+                }
+            }
+
+            attemptsArray[totalRounds - 1] = attempts;
+
+            if (attempts < bestScore)
+            {
+                bestScore = attempts;
+            }
+
+            streak++;
+
+            Console.WriteLine("\nDo you want to play again? (yes/no)");
+            choice = Console.ReadLine().ToLower();
         }
+
+        Console.WriteLine("\n--- FINAL RESULTS ---");
+
+        Console.WriteLine("Total Rounds: " + totalRounds);
+
+        for (int i = 0; i < totalRounds; i++)
+        {
+            Console.WriteLine("Round " + (i + 1) +
+                              ": " + attemptsArray[i] + " attempts");
+        }
+
+        Console.WriteLine("Best Score: " + bestScore);
+        Console.WriteLine("Winning Streak: " + streak);
+
+        Console.WriteLine("Thank you for playing!");
     }
-
-    Console.Write("\nPlay again? (yes/no): ");
-    choice = Console.ReadLine()?.ToLower() ?? "no";
 }
 
-Console.WriteLine("Thank you for playing!");
+
