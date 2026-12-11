@@ -1,80 +1,123 @@
-
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
 
 class Program
 {
-    static void Main()
+    static string filePath = "gamehistory.json";
+
+    static void Main(string[] args)
     {
-        Random random = new Random();
+        List<GameRecord> records = LoadRecords();
 
-        int[] attemptsArray = new int[10];
+        int winningStreak = records.Count;
 
-        int totalRounds = 0;
-        int bestScore = 1000;
-        int streak = 0;
+        Console.WriteLine("Welcome to Number Guessing Game");
 
         string choice = "yes";
+        Random random = new Random();
 
         while (choice == "yes")
         {
-            totalRounds++;
-
             int secretNumber = random.Next(1, 11);
-            int guess = 0;
             int attempts = 0;
+            int guess = 0;
 
             Console.WriteLine("\nGuess a number between 1 and 10");
 
             while (guess != secretNumber)
             {
                 Console.Write("Enter your guess: ");
-                guess = Convert.ToInt32(Console.ReadLine());
 
-                attempts++;
+                if (int.TryParse(Console.ReadLine(), out guess))
+                {
+                    attempts++;
 
-                if (guess > secretNumber)
-                {
-                    Console.WriteLine("Too High!");
-                }
-                else if (guess < secretNumber)
-                {
-                    Console.WriteLine("Too Low!");
+                    if (guess < secretNumber)
+                    {
+                        Console.WriteLine("Too Low!");
+                    }
+                    else if (guess > secretNumber)
+                    {
+                        Console.WriteLine("Too High!");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Correct! You guessed it in {attempts} attempts.");
+                    }
                 }
                 else
                 {
-                    Console.WriteLine("Correct!");
-                    Console.WriteLine("Attempts: " + attempts);
+                    Console.WriteLine("Please enter a valid number.");
                 }
             }
 
-            attemptsArray[totalRounds - 1] = attempts;
-
-            if (attempts < bestScore)
+            GameRecord record = new GameRecord
             {
-                bestScore = attempts;
+                Round = records.Count + 1,
+                Attempts = attempts,
+                PlayedDate = DateTime.Now
+            };
+
+            records.Add(record);
+
+            winningStreak++;
+
+            int bestScore = records[0].Attempts;
+
+            foreach (GameRecord game in records)
+            {
+                if (game.Attempts < bestScore)
+                {
+                    bestScore = game.Attempts;
+                }
             }
 
-            streak++;
+            Console.WriteLine($"\nBest Score: {bestScore}");
+            Console.WriteLine($"Winning Streak: {winningStreak}");
 
-            Console.WriteLine("\nDo you want to play again? (yes/no)");
-            choice = Console.ReadLine().ToLower();
+            SaveRecords(records);
+
+            Console.Write("\nPlay again? (yes/no): ");
+            choice = Console.ReadLine()?.ToLower() ?? "no";
         }
 
-        Console.WriteLine("\n--- FINAL RESULTS ---");
+        Console.WriteLine("\nGame History");
 
-        Console.WriteLine("Total Rounds: " + totalRounds);
-
-        for (int i = 0; i < totalRounds; i++)
+        foreach (GameRecord game in records)
         {
-            Console.WriteLine("Round " + (i + 1) +
-                              ": " + attemptsArray[i] + " attempts");
+            Console.WriteLine(
+                $"Round {game.Round} | Attempts: {game.Attempts} | Date: {game.PlayedDate}"
+            );
         }
-
-        Console.WriteLine("Best Score: " + bestScore);
-        Console.WriteLine("Winning Streak: " + streak);
 
         Console.WriteLine("Thank you for playing!");
     }
+
+    static void SaveRecords(List<GameRecord> records)
+    {
+        string json = JsonSerializer.Serialize(records, new JsonSerializerOptions
+        {
+            WriteIndented = true
+        });
+
+        File.WriteAllText(filePath, json);
+    }
+
+    static List<GameRecord> LoadRecords()
+    {
+        if (File.Exists(filePath))
+        {
+            string json = File.ReadAllText(filePath);
+
+            if (!string.IsNullOrWhiteSpace(json))
+            {
+                return JsonSerializer.Deserialize<List<GameRecord>>(json)
+                    ?? new List<GameRecord>();
+            }
+        }
+
+        return new List<GameRecord>();
+    }
 }
-
-
