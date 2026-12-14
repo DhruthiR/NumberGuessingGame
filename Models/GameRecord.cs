@@ -1,4 +1,5 @@
-using System;
+
+namespace NumberGuessingGame.Models;
 
 public class GameRecord
 {
@@ -6,5 +7,5 @@ public class GameRecord
 
     public int Attempts { get; set; }
 
-    public DateTime PlayedDate { get; set; }
+    public DateTime PlayedDate { get; set; } = DateTime.Now;
 }

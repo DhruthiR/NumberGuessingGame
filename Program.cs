@@ -1,123 +1,126 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
+
+using NumberGuessingGame.Interfaces;
+using NumberGuessingGame.Models;
+using NumberGuessingGame.Repositories;
+using NumberGuessingGame.Services;
 
 class Program
 {
-    static string filePath = "gamehistory.json";
-
-    static void Main(string[] args)
+    static async Task Main(string[] args)
     {
-        List<GameRecord> records = LoadRecords();
+        // Initialize repository
+        IRepository<GameRecord> repository =
+            new GameRepository();
 
-        int winningStreak = records.Count;
+        // Initialize game service
+        IGameService gameService =
+            new GameService(repository);
 
-        Console.WriteLine("Welcome to Number Guessing Game");
+        // Initialize API and user services
+        ApiService apiService = new ApiService();
 
-        string choice = "yes";
-        Random random = new Random();
+        UserService userService =
+            new UserService(apiService);
 
-        while (choice == "yes")
+        // Load previously saved game records
+        Console.WriteLine(
+            "Welcome to Number Guessing & Streak Game!");
+
+        try
         {
-            int secretNumber = random.Next(1, 11);
-            int attempts = 0;
-            int guess = 0;
+            List<GameRecord> savedRecords =
+                await repository.GetAllAsync();
 
-            Console.WriteLine("\nGuess a number between 1 and 10");
-
-            while (guess != secretNumber)
-            {
-                Console.Write("Enter your guess: ");
-
-                if (int.TryParse(Console.ReadLine(), out guess))
-                {
-                    attempts++;
-
-                    if (guess < secretNumber)
-                    {
-                        Console.WriteLine("Too Low!");
-                    }
-                    else if (guess > secretNumber)
-                    {
-                        Console.WriteLine("Too High!");
-                    }
-                    else
-                    {
-                        Console.WriteLine($"Correct! You guessed it in {attempts} attempts.");
-                    }
-                }
-                else
-                {
-                    Console.WriteLine("Please enter a valid number.");
-                }
-            }
-
-            GameRecord record = new GameRecord
-            {
-                Round = records.Count + 1,
-                Attempts = attempts,
-                PlayedDate = DateTime.Now
-            };
-
-            records.Add(record);
-
-            winningStreak++;
-
-            int bestScore = records[0].Attempts;
-
-            foreach (GameRecord game in records)
-            {
-                if (game.Attempts < bestScore)
-                {
-                    bestScore = game.Attempts;
-                }
-            }
-
-            Console.WriteLine($"\nBest Score: {bestScore}");
-            Console.WriteLine($"Winning Streak: {winningStreak}");
-
-            SaveRecords(records);
-
-            Console.Write("\nPlay again? (yes/no): ");
-            choice = Console.ReadLine()?.ToLower() ?? "no";
+            Console.WriteLine(
+                $"Successfully loaded {savedRecords.Count} previous game records.");
         }
-
-        Console.WriteLine("\nGame History");
-
-        foreach (GameRecord game in records)
+        catch (Exception ex)
         {
             Console.WriteLine(
-                $"Round {game.Round} | Attempts: {game.Attempts} | Date: {game.PlayedDate}"
-            );
+                $"Unable to load game history: {ex.Message}");
         }
 
-        Console.WriteLine("Thank you for playing!");
-    }
+        bool running = true;
 
-    static void SaveRecords(List<GameRecord> records)
-    {
-        string json = JsonSerializer.Serialize(records, new JsonSerializerOptions
+        while (running)
         {
-            WriteIndented = true
-        });
+            Console.WriteLine("\n========== MAIN MENU ==========");
 
-        File.WriteAllText(filePath, json);
-    }
+            Console.WriteLine("1. Play Game");
+            Console.WriteLine("2. View Game History");
+            Console.WriteLine("3. View Game Statistics");
+            Console.WriteLine("4. Fetch Users from API");
+            Console.WriteLine("5. Search User");
+            Console.WriteLine("6. Sort Users");
+            Console.WriteLine("7. Group Users");
+            Console.WriteLine("8. View User Statistics");
+            Console.WriteLine("9. Exit");
 
-    static List<GameRecord> LoadRecords()
-    {
-        if (File.Exists(filePath))
-        {
-            string json = File.ReadAllText(filePath);
+            Console.Write("\nEnter your choice: ");
 
-            if (!string.IsNullOrWhiteSpace(json))
+            string? choice = Console.ReadLine();
+            if (choice == null)
             {
-                return JsonSerializer.Deserialize<List<GameRecord>>(json)
-                    ?? new List<GameRecord>();
+                Console.WriteLine("Input ended. Exiting application.");
+                break;
+            }
+
+            try
+            {
+                switch (choice)
+                {
+                    case "1":
+                        await gameService.PlayGameAsync();
+                        break;
+
+                    case "2":
+                        await gameService.ShowHistoryAsync();
+                        break;
+
+                    case "3":
+                        await gameService.ShowStatisticsAsync();
+                        break;
+
+                    case "4":
+                        await userService.FetchUsersAsync();
+                        break;
+
+                    case "5":
+                        userService.SearchUser();
+                        break;
+
+                    case "6":
+                        userService.SortUsers();
+                        break;
+
+                    case "7":
+                        userService.GroupUsers();
+                        break;
+
+                    case "8":
+                        userService.ShowUserStatistics();
+                        break;
+
+                    case "9":
+                        running = false;
+
+                        Console.WriteLine(
+                            "Thank you for playing!");
+
+                        break;
+
+                    default:
+                        Console.WriteLine(
+                            "Invalid choice. Please select 1-9.");
+
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"An error occurred: {ex.Message}");
             }
         }
-
-        return new List<GameRecord>();
     }
 }

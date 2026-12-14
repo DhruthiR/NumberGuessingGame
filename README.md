@@ -1,25 +1,47 @@
-Number Guessing Game !!!
+Number Guessing & Streak Game !
 
-Overview:
-This is a simple C# console application where the user tries to guess a randomly generated number.
+Overview
+A C# console application where players guess a random number.
 
-Features:
+This project demonstrates basic and advanced C# concepts.
+
+Features
+
 Random number generation
+Too High and Too Low hints
 Multiple rounds
 Attempt tracking
 Best score calculation
 Winning streak tracking
-Save game records to JSON
-Load saved records on startup
+JSON save and load
+Game history
+Game statistics
+REST API data fetching
 
 
-Technologies Used:
+C# Concepts Used
+
+Classes and Objects
+Interfaces
+Generics
+Exception Handling
+Lambda Expressions
+LINQ
+Extension Methods
+Async/Await
+HttpClient
+
+Technologies
+
 C#
 .NET 10
+JSON
 Git
 GitHub
 
-How to Run:
+
+How to Run
+
 Build the project:
 dotnet build
 
@@ -27,6 +49,6 @@ Run the project:
 dotnet run
 
 
-
 Author
-Dhruthi_Ramachandra
+
+Dhruthi Ramachandra

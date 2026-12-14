@@ -1,4 +1,15 @@
+# .NET build files
 bin/
 obj/
+
+# Visual Studio
 .vs/
+*.user
+*.suo
+
+# VS Code
 .vscode/
+
+# Secrets
+.env
+appsettings.Development.json
